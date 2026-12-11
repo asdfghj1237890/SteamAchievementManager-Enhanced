@@ -8,8 +8,6 @@ import { fileURLToPath } from 'node:url'
 export const SUPPORTED_TARGETS = ['x86_64-pc-windows-msvc', 'aarch64-apple-darwin']
 export const MANIFESTS = ['web/steam-core/Cargo.toml', 'web/src-tauri/Cargo.toml']
 export const EXCLUDED_CRATES = [
-  'proc-macro-error', 'gdkwayland-sys', 'gdk', 'atk', 'gdkx11-sys', 'gtk',
-  'atk-sys', 'gdkx11', 'gdk-sys', 'gtk3-macros', 'gtk-sys', 'glib',
   // serde_with's optional chrono feature is not enabled by this application.
   'chrono',
 ]

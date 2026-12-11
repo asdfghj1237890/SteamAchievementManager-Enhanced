@@ -129,13 +129,13 @@ dispatch, and as a required release gate:
 All third-party GitHub Actions use immutable commit SHAs and all test jobs have
 read-only repository permissions.
 
-Rust dependency warnings are denied in CI. The only advisory exceptions are
-listed individually in `.cargo/audit.toml`: they are Tauri's `cfg(linux)` GTK3
-backend, which Cargo records in the cross-platform lockfile but this project
-does not build or release. CI also fails if those crates ever become reachable
-from the Windows or macOS target graphs. Remove the GTK3 exceptions when
-upstream Tauri migrates its Linux backend, or before adding Linux as a
-supported target.
+Rust dependency warnings are denied in CI. Advisory exceptions are listed
+individually in `.cargo/audit.toml`, and each excepted crate must be one that
+Cargo records in the cross-platform lockfile but never compiles into a Windows or
+macOS build (today only chrono, an inactive optional dependency of
+`serde_with`). `scripts/verify-audit-exceptions.mjs` fails CI if one of them
+ever becomes reachable from either target graph; keep its `EXCLUDED_CRATES` in
+step with the ignore list.
 
 ## Releases and updates
 
