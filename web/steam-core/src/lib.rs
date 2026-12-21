@@ -455,17 +455,16 @@ fn resolve_stat_type(stat: &Kv) -> u8 {
 /// then any localized child, else `fallback` (the API name).
 #[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 fn resolve_display_name(stat: &Kv, lang: &str, fallback: &str) -> String {
+    fn text(n: &Kv) -> Option<&str> {
+        n.as_str().map(str::trim).filter(|s| !s.is_empty())
+    }
     let Some(name_node) = stat.child("display").and_then(|d| d.child("name")) else {
         return fallback.to_string();
     };
-    if let Some(s) = name_node.as_str() {
-        return s.to_string();
-    }
-    name_node
-        .child(lang)
-        .and_then(|c| c.as_str())
-        .or_else(|| name_node.child("english").and_then(|c| c.as_str()))
-        .or_else(|| name_node.children.iter().find_map(|c| c.as_str()))
+    text(name_node)
+        .or_else(|| name_node.child(lang).and_then(text))
+        .or_else(|| name_node.child("english").and_then(text))
+        .or_else(|| name_node.children.iter().find_map(text))
         .unwrap_or(fallback)
         .to_string()
 }

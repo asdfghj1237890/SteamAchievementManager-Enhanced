@@ -407,11 +407,9 @@ impl SteamClient {
     }
 
     unsafe fn steam_id(&self, user_iface: *mut c_void) -> u64 {
-        // ISteamUser012.GetSteamID (vtable 2) returns via out-param.
-        let f: extern "C" fn(*mut c_void, *mut u64) = vfn(user_iface, 2);
-        let mut id: u64 = 0;
-        f(user_iface, &mut id);
-        id
+        // ISteamUser012.GetSteamID (vtable 2).
+        let f: extern "C" fn(*mut c_void) -> u64 = vfn(user_iface, 2);
+        f(user_iface)
     }
 
     /// Pump callbacks until `callback_id` arrives (or timeout). Frees each dequeued.
@@ -692,9 +690,9 @@ impl SteamClient {
             }
 
             // ---- statistics ----
-            let get_int: extern "C" fn(*mut c_void, *const c_char, *mut i32) -> u8 = vfn(stats, 1);
+            let get_int: extern "C" fn(*mut c_void, *const c_char, *mut i32) -> u8 = vfn(stats, 0);
             let get_float: extern "C" fn(*mut c_void, *const c_char, *mut f32) -> u8 =
-                vfn(stats, 0);
+                vfn(stats, 1);
             let mut stat_infos = Vec::new();
             let stat_defs = schema
                 .as_ref()
@@ -751,8 +749,8 @@ impl SteamClient {
             let clear_ach: extern "C" fn(*mut c_void, *const c_char) -> u8 = vfn(stats, 7);
             let store: extern "C" fn(*mut c_void) -> u8 = vfn(stats, 9);
 
-            let set_int: extern "C" fn(*mut c_void, *const c_char, i32) -> u8 = vfn(stats, 3);
-            let set_float: extern "C" fn(*mut c_void, *const c_char, f32) -> u8 = vfn(stats, 2);
+            let set_int: extern "C" fn(*mut c_void, *const c_char, i32) -> u8 = vfn(stats, 2);
+            let set_float: extern "C" fn(*mut c_void, *const c_char, f32) -> u8 = vfn(stats, 3);
 
             // One schema read + parse for both the permission gate and the stat defs.
             let schema = self.read_schema(app_id);
@@ -803,9 +801,9 @@ impl SteamClient {
                     .map(|s| super::schema_stat_defs(s, app_id, &self.game_language()))
                     .unwrap_or_default();
                 let get_int: extern "C" fn(*mut c_void, *const c_char, *mut i32) -> u8 =
-                    vfn(stats, 1);
-                let get_float: extern "C" fn(*mut c_void, *const c_char, *mut f32) -> u8 =
                     vfn(stats, 0);
+                let get_float: extern "C" fn(*mut c_void, *const c_char, *mut f32) -> u8 =
+                    vfn(stats, 1);
                 for sc in stat_changes {
                     let Some(def) = writable_stat_def(&defs, sc) else {
                         tally.reject(&sc.id);
