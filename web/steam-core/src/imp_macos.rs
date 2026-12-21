@@ -407,11 +407,9 @@ impl SteamClient {
     }
 
     unsafe fn steam_id(&self, user_iface: *mut c_void) -> u64 {
-        // ISteamUser012.GetSteamID (vtable 2) returns via out-param.
-        let f: extern "C" fn(*mut c_void, *mut u64) = vfn(user_iface, 2);
-        let mut id: u64 = 0;
-        f(user_iface, &mut id);
-        id
+        // ISteamUser012.GetSteamID (vtable 2).
+        let f: extern "C" fn(*mut c_void) -> u64 = vfn(user_iface, 2);
+        f(user_iface)
     }
 
     /// Pump callbacks until `callback_id` arrives (or timeout). Frees each dequeued.
